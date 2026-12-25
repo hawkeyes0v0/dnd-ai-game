@@ -52,9 +52,162 @@
         2,
         1
       ]
+    },
+    {
+      "id": 1798221546.306206,
+      "icon": "\ud83d\udc8e",
+      "terrain": "crystal_cave",
+      "underground": true,
+      "name": "Tile East Of (3,1)",
+      "description": "TERRAIN: crystal_cave\n\nThe descent ends in a cathedral-sized geode where a hundred feet of pale quartz spikes hang like frozen rain, each one humming a faint, different note when the draft moves through. Pools of black water collect in the hollows of the floor, and in them the reflected light gathers and doubles, so that travelers seem to walk among stars as well as beneath them. Something in the deeper tunnels has been scraping the crystals smooth \u2014 a long, patient shape that has polished a corridor through the stone, and left a fine dust that glitters in your footprints behind you.",
+      "coordinates": [
+        72.72,
+        22.17
+      ],
+      "ai_used": true,
+      "grid": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": 1798221606.207084,
+      "icon": "\ud83c\udfdb\ufe0f",
+      "terrain": "ruins",
+      "underground": false,
+      "name": "Tile East Of (4,1)",
+      "description": "TERRAIN: ruins\n\nA drowned stairway of black basalt climbs out of a marsh of pale reeds, leading to the broken spine of an observatory whose dome collapsed centuries ago; its star-charts are still legible on the fallen slabs, though the constellations they map no longer match the sky. Something drags a slow, patient shadow around the colonnade after sunset, and the frogs go silent whenever it passes. Pilgrims leave copper coins in the eye-socket of a toppled statue, and by morning the coins are always gone.",
+      "coordinates": [
+        81.94,
+        79.27
+      ],
+      "ai_used": true,
+      "grid": [
+        4,
+        1
+      ]
+    },
+    {
+      "id": 1798221649.978746,
+      "icon": "\ud83c\udfdb\ufe0f",
+      "terrain": "ruins",
+      "underground": false,
+      "name": "Tile North Of (4,0)",
+      "description": "TERRAIN: ruins\n\nNorth of the marker stone the moors open into the drowned remains of Vashkel Abbey, its ribbed vaults snapped off and half-swallowed by black fen so that only the belfry still breaks the surface, ringing a bronze note whenever the wind funnels down from the hills. Reeds grow through the chapter house; newt-eels thread the flooded cloister where saints once knelt in a line, their faces worn smooth by silt. At the center stands a lintel of black stone no water will touch, and beneath it the ground is soft with the fresh shoulders of graves the abbey has been keeping for itself.",
+      "coordinates": [
+        83.86,
+        24.74
+      ],
+      "ai_used": true,
+      "grid": [
+        4,
+        0
+      ]
+    },
+    {
+      "id": 1798221671.466565,
+      "icon": "\ud83c\udfd4\ufe0f",
+      "terrain": "glacier",
+      "underground": false,
+      "name": "Tile North Of (4,-1)",
+      "description": "TERRAIN: glacier\n\nA blue-veined wall of ancient ice stairs up into the northern peaks, translucent where centuries of snowfall have compressed it into glass, and inside that glass you can just make out the shapes of things that were standing there when the ice took them \u2014 banners, doors, a bell tower still pointed at a sky nobody remembers. Wind screams through a natural arch at the glacier's snout, and the sound it makes is almost a word if you let it get under your ribs. At the foot of the ice lies a field of meltwater stones, cold enough to ache through leather boots, each one scratched with the same spiral that the locals refuse to name.",
+      "coordinates": [
+        40.47,
+        56.99
+      ],
+      "ai_used": true,
+      "grid": [
+        4,
+        -1
+      ]
+    },
+    {
+      "id": 1798221841.798374,
+      "icon": "\ud83d\udc8e",
+      "terrain": "crystal_cave",
+      "underground": true,
+      "name": "Tile North Of (4,-2)",
+      "description": "TERRAIN: crystal_cave\n\nThe passage narrows and then opens into a cathedral-sized geode, its walls studded with translucent spires the color of bruised plum that hum faintly when you speak. Light doesn't come from torches here \u2014 it comes from *inside* the stones, a slow pulse that brightens and dims in time with your heartbeat, so that your shadow stretches enormous across the ceiling and then shrinks to nothing. Somewhere in the depths, water drips into a pool of crystallized resin, and each drop takes a long, ringing moment to answer.",
+      "coordinates": [
+        38.08,
+        83.07
+      ],
+      "ai_used": true,
+      "grid": [
+        4,
+        -2
+      ]
+    },
+    {
+      "id": 1798221893.508985,
+      "icon": "\ud83d\udfe5",
+      "terrain": "badlands",
+      "underground": false,
+      "name": "Tile North Of (4,-3)",
+      "description": "TERRAIN: badlands\n\nThe earth here has been flayed into rust-red terraces and bruised violet clay, hundreds of hoodoos standing like a congregation of melted candles that hiss and tick as the dry wind combs through their hollow crowns. Every gully floor is paved with the rubble of a city that left no name behind \u2014 courses of fitted stone turned to jumble, a bronze door lying face-down in the dust like a tongue. Far to the north a slot canyon breathes: cool, wet air seeping out of black rock, carrying the smell of standing water where no water has been seen in a hundred years.",
+      "coordinates": [
+        61.47,
+        61.89
+      ],
+      "ai_used": true,
+      "grid": [
+        4,
+        -3
+      ]
+    },
+    {
+      "id": 1798222096.804354,
+      "icon": "\ud83d\udc8e",
+      "terrain": "crystal_cave",
+      "underground": true,
+      "name": "Tile West Of (3,-3)",
+      "description": "TERRAIN: crystal_cave\n\nA stairway of fused quartz spirals down into a cavern where every surface hums faintly, as though the stone remembers being sunlight. Pools of meltwater lie black and still between columns of amber crystal, and each footstep returns to you three times\u2014once from the walls, once from the dark, and once from something that is not stone at all. At the cavern's heart stands a geode the size of a barn, cracked open from within, its inner lights still burning after what must be a thousand years.",
+      "coordinates": [
+        53.67,
+        71.33
+      ],
+      "ai_used": true,
+      "grid": [
+        3,
+        -3
+      ]
+    },
+    {
+      "id": 1798222126.661912,
+      "icon": "\ud83d\udc8e",
+      "terrain": "crystal_cave",
+      "underground": true,
+      "name": "Tile West Of (2,-3)",
+      "description": "TERRAIN: crystal_cave\n\nBeneath the chalk ridge the passage opens into a cathedral of grown stone, where columns of pale crystal spiral upward like frozen smoke and hum faintly whenever breath passes through them. Pools of meltwater collect in the hollows between formations, black-bottomed and still enough to double the lantern-light into stars that seem to hang beneath your boots. Someone has been here before: notches were chiseled into the low ledge to mark a path, and the marks were made only yesterday.",
+      "coordinates": [
+        31.11,
+        38.69
+      ],
+      "ai_used": true,
+      "grid": [
+        2,
+        -3
+      ]
+    },
+    {
+      "id": 1798222187.675384,
+      "icon": "\ud83c\udfdb\ufe0f",
+      "terrain": "ruins",
+      "underground": false,
+      "name": "Tile West Of (1,-3)",
+      "description": "TERRAIN: ruins\n\nA drowned abbey of pale green marble rises from a brackish mere, its colonnades still standing shoulder-deep in tea-colored water, strung with lantern-moss that glows the color of cold fire. Fish glance through windows that once held stained glass, and the bell tower's bell \u2014 cracked, silent for nine centuries \u2014 is packed tight with ruddy crayfish and something that clicks when you strike it. At low water, a stairway of black basalt descends between the pillars toward a door nobody has braved, and the mud around it is scored with drag-marks that lead *away* from the water, not toward it.",
+      "coordinates": [
+        69,
+        19.79
+      ],
+      "ai_used": true,
+      "grid": [
+        1,
+        -3
+      ]
     }
   ],
-  "current_scene": 1798188582.686915,
+  "current_scene": 1798222187.675384,
   "party": [
     {
       "name": "Kaelen",
@@ -145,8 +298,8 @@
   ],
   "actions_taken": [],
   "party_position": [
-    2,
-    1
+    1,
+    -3
   ],
   "movement_log": [
     {
@@ -181,6 +334,127 @@
         1
       ],
       "direction": "south"
+    },
+    {
+      "from": [
+        2,
+        1
+      ],
+      "to": [
+        3,
+        1
+      ],
+      "direction": "east"
+    },
+    {
+      "from": [
+        3,
+        1
+      ],
+      "to": [
+        4,
+        1
+      ],
+      "direction": "east"
+    },
+    {
+      "from": [
+        4,
+        1
+      ],
+      "to": [
+        3,
+        1
+      ],
+      "direction": "west"
+    },
+    {
+      "from": [
+        3,
+        1
+      ],
+      "to": [
+        4,
+        1
+      ],
+      "direction": "east"
+    },
+    {
+      "from": [
+        4,
+        1
+      ],
+      "to": [
+        4,
+        0
+      ],
+      "direction": "north"
+    },
+    {
+      "from": [
+        4,
+        0
+      ],
+      "to": [
+        4,
+        -1
+      ],
+      "direction": "north"
+    },
+    {
+      "from": [
+        4,
+        -1
+      ],
+      "to": [
+        4,
+        -2
+      ],
+      "direction": "north"
+    },
+    {
+      "from": [
+        4,
+        -2
+      ],
+      "to": [
+        4,
+        -3
+      ],
+      "direction": "north"
+    },
+    {
+      "from": [
+        4,
+        -3
+      ],
+      "to": [
+        3,
+        -3
+      ],
+      "direction": "west"
+    },
+    {
+      "from": [
+        3,
+        -3
+      ],
+      "to": [
+        2,
+        -3
+      ],
+      "direction": "west"
+    },
+    {
+      "from": [
+        2,
+        -3
+      ],
+      "to": [
+        1,
+        -3
+      ],
+      "direction": "west"
     }
   ],
   "aiUrl": "http://192.168.0.105:11434/v1",
