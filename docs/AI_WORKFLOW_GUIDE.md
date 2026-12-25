@@ -3,6 +3,8 @@
 ## Overview
 This guide provides step-by-step instructions for an AI assistant to manage multiple AI-powered D&D games, from campaign creation to character management.
 
+> **Note:** Since the web-GUI era, campaign creation is **API-driven**. The recommended way to start a campaign is the GUI's 🆕 Start New Campaign form (or `POST /api/campaign/new`), which writes `games/<party_name>/save_state/state.json` and sets `games/active_campaign.txt` automatically. Manual steps below are only for offline/AI-managed play or bulk operations. There is no `config/main.json` in the current architecture — the campaign registry is simply the contents of `games/` (see `GET /api/campaigns`).
+
 ---
 
 ## Quick Navigation
@@ -18,44 +20,39 @@ This guide provides step-by-step instructions for an AI assistant to manage mult
 
 ### Task List (Execute in Order)
 
-1. **Create Directory Structure**
+1. **Create the campaign (preferred: API)**
+   ```bash
+   curl -X POST http://localhost:8100/api/campaign/new -H 'Content-Type: application/json' \
+     -d '{"party_name":"The Dragon Slayers","setting":"Forgotten Realms","tone":"heroic","characters":[{"name":"Kaelen","class":"Fighter","max_hp":12,"race":"Human"}]}'
+   ```
+   This creates `games/<slug>/save_state/state.json` (slug = party name with spaces → underscores), makes it active, and normalizes party stats/race/inventory.
+
+   **Manual alternative:**
    ```bash
    mkdir -p games/[campaign_name]/save_state
    mkdir -p games/[campaign_name]/logs
    ```
+   Then write a minimal `games/[campaign_name]/save_state/state.json` with keys: `campaign`, `scenes: []`, `current_scene: null`, `party: [...]`, `actions_taken: []`, `party_position: [0,0]`, `movement_log: []`.
 
-2. **Create Campaign Configuration** (`config/ai/[campaign_number].json`)
-   - Set `campaign_id` to next available number from main.json
-   - Set `campaign_name` per user request
-   - Set `path` to `games/[campaign_name]`
-   - Reference AI settings from base file or create custom
-   - Initialize save and log directories
-
-3. **Create Campaign README** (`games/[campaign_name]/README.md`)
+2. **Create Campaign README (optional)** (`games/[campaign_name]/README.md`)
    - Document campaign premise, setting, and tone
    - Add placeholder for character slots
    - Include description of world/era/theme
 
-4. **Update Main Configuration** (`config/main.json`)
-   - Add new game entry to games array
-   - Increment ID counter
-   - Set appropriate AI config reference
+3. **Custom AI settings (optional)**
+   - Copy `config/ai/base_settings.json` to `config/ai/[campaign_name].json` and customize the model/personality
+   - Or set AI per-campaign via the GUI ⚙️ Settings modal (stored as `aiUrl`/`aiModel` in the campaign's state.json)
 
-5. **Create Adventure Log Entry** (`docs/ADVENTURE_LOG.md`)
+4. **Create Adventure Log Entry** (`docs/ADVENTURE_LOG.md`)
    - Add campaign name section header
    - Prepare for session logging
 
-6. **Copy Custom AI Settings (if needed)**
-   - Copy `config/ai/base_settings.json` to custom name
-   - Adjust personality traits and rules
-   - Reference in main config
-
 ### Completion Checklist
-- [ ] Directory structure created
-- [ ] Campaign config file created
-- [ ] README.md drafted with campaign info
-- [ ] Main.json updated with new game entry
-- [ ] Adventure log section added
+- [ ] Campaign created via `POST /api/campaign/new` (or directory + state.json written manually)
+- [ ] Campaign appears in `GET /api/campaigns` and is active
+- [ ] README.md drafted with campaign info (optional)
+- [ ] Adventure log section added (optional)
+- [ ] Custom AI settings configured if needed
 
 ---
 
@@ -261,8 +258,8 @@ When user requests a character:
 **Issue:** Missing or corrupted save file
 - **Solution:** Check campaign directory exists, try loading from previous backup, notify user of potential data loss
 
-**Issue:** Campaign not found in main.json
-- **Solution:** Verify path matches, recreate if missing
+**Issue:** Campaign not found
+- **Solution:** Check `GET /api/campaigns` for the registered list, verify `games/<name>/save_state/state.json` exists, recreate if missing
 
 **Issue:** Character statistics don't match rules
 - **Solution:** Re-calculate using character_template.json structure, verify with official 5th edition tables
@@ -275,9 +272,8 @@ When user requests a character:
 ## Quality Assurance Checklist
 
 ### Before Creating Campaign
-- [ ] Directory path doesn't conflict with existing campaigns
-- [ ] Campaign ID available in main.json
-- [ ] AI settings file references correctly
+- [ ] Campaign name (party name) doesn't conflict with existing campaigns (`GET /api/campaigns`)
+- [ ] AI settings configured (env vars, GUI settings, or state.json)
 - [ ] README includes sufficient context for setting
 
 ### Before Creating Character
@@ -303,27 +299,26 @@ When user requests a character:
 ## File Organization Summary
 
 ```
-"DnD/"
-├── config/
-│   ├── main.json                    # Master game list and project settings
-│   └── ai/
-│       ├── base_settings.json       # Shared AI configuration
-│       ├── campaign_1.json          # Campaign One AI settings
-│       ├── campaign_2.json          # Campaign Two AI settings
-│       └── character_template.json   # Character JSON template
+DnD/
+├── README.md                      # Consolidated project documentation
+├── game_server.py                 # REST API backend (serves GUI + API)
+├── interactive_html.html           # Self-contained web GUI
+├── tile_registry.py               # 36 terrain tiles + keyword classifier
+├── config/ai/
+│   └── base_settings.json         # Shared AI configuration
 ├── docs/
 │   ├── ADVENTURE_LOG.md             # Adventure logging guide
 │   ├── CHARACTER_CREATION_TEMPLATE.md    # Character creation workflow
 │   ├── NEW_CAMPAIGN_TEMPLATE.md     # New campaign setup guide
+│   ├── GAME_DESIGN_TEMPLATE.md     # Template for rebuilding this game from scratch
 │   └── AI_WORKFLOW_GUIDE.md         # This file (complete workflow)
 ├── games/
-│   ├── campaign_one/
-│   │   ├── README.md                # Campaign context
-│   │   ├── characters/              # [Character name].json files
-│   │   ├── session_logs/            # Session logs
-│   │   └── save_state/              # Persistent game state
-│   └── campaign_two/
-│       └── (same structure)
+│   ├── active_campaign.txt        # Name of the active campaign
+│   └── <campaign>/
+│       ├── README.md                # Campaign context
+│       ├── characters/              # [Character name].json files
+│       ├── session_logs/            # Session logs
+│       └── save_state/state.json   # Persistent game state
 └── .gitignore                        # Version control exclusions
 ```
 
@@ -352,9 +347,9 @@ When user requests a character:
 ## Testing Your Setup
 
 **AI Actions:**
-1. Try creating a test campaign with name "test_campaign"
-2. Create a simple character (human wizard, level 1)
-3. Generate and save session log for first encounter
+1. Create a test campaign with name "test_campaign" via `POST /api/campaign/new`
+2. Delete it via `POST /api/campaign/delete` and confirm `GET /api/campaigns` no longer lists it
+3. Generate and save a session log for a first encounter
 4. Verify all files accessible and readable
 5. Test restoring from saved state
 
@@ -370,4 +365,4 @@ When user requests a character:
 
 - **Project Version:** 1.0.0
 - **DnD System:** 5th Edition (default)
-- **Last Updated:** 2026-12-24
+- **Last Updated:** 2026-12-25

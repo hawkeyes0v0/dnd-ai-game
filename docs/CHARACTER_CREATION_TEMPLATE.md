@@ -15,7 +15,7 @@ This template guides an AI assistant through creating a new player character for
    - Setting (world, era, tone)
    - Existing characters' styles
    - Any specific themes or constraints
-3. Note current party composition (from config/main.json or game state)
+3. Note current party composition (from `GET /api/status` or the campaign state.json)
 
 **Decision Points:**
 - Is this a new character slot?
@@ -144,7 +144,7 @@ Generate a vivid physical description including:
 ```json
 {
   "metadata": {
-    "campaign_id": "[campaign_number]",
+    "campaign_id": "[campaign_slug]",
     "created_at": "[timestamp]",
     "last_updated": "[timestamp]",
     "creator": "AI_Assistant"
@@ -198,7 +198,7 @@ Generate a vivid physical description including:
 **AI Population:**
 - Fill all required fields
 - Leave optional sections empty if not applicable
-- Use `[campaign_number]` from config/main.json for campaign_id
+- Use the campaign slug (party name) as the campaign identifier
 - Set created_at timestamp automatically
 
 ---

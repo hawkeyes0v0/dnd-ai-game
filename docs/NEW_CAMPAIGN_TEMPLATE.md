@@ -1,132 +1,142 @@
 # New Campaign Creation Template
 
-## Step 1: Create Directory Structure
+This template covers creating a new campaign for the AI D&D game. **Preferred method:** the running game server's API (or the GUI's 🆕 Start New Campaign form), which handles all file creation, naming, and activation automatically. Manual steps are provided for offline/bulk creation.
+
+---
+
+## Method 1: API (Recommended)
+
+Start the server, then create the campaign in one request:
+
+```bash
+python3 game_server.py 8100 &
+curl -X POST http://localhost:8100/api/campaign/new \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "party_name": "The Dragon Slayers",
+    "setting": "Forgotten Realms",
+    "tone": "heroic",
+    "difficulty": "standard",
+    "rules": "5e",
+    "alignment": "good",
+    "notes": "Homebrew campaign",
+    "characters": [
+      {"name": "Kaelen", "class": "Fighter", "level": 1, "max_hp": 12, "race": "Human"}
+    ]
+  }'
+```
+
+The server:
+- Slugifies the party name (spaces → underscores, e.g. `the_dragon_slayers`)
+- Writes `games/<slug>/save_state/state.json` with the full default state shape (scenes, party, position, movement log, AI settings)
+- Normalizes party members (adds default stats/race/inventory when applicable)
+- Sets `games/active_campaign.txt` to the new campaign
+
+Verify with `curl http://localhost:8100/api/campaigns`.
+
+GUI equivalent: ⚙️ Settings → 🎲 Campaigns tab → 🆕 Start New Campaign → fill the form → ✅ Create Campaign.
+
+---
+
+## Method 2: Manual (Offline / Bulk)
+
+### Step 1: Create Directory Structure
 ```bash
 mkdir -p games/[campaign_name]/save_state
 mkdir -p games/[campaign_name]/logs
 ```
 
-Replace `[campaign_name]` with the unique campaign name (no spaces or special characters).
+`[campaign_name]` becomes the save-file name. Use `[A-Za-z0-9_-]` characters only (the server enforces `^[A-Za-z0-9_-]{1,64}$`).
 
----
+### Step 2: Write the State File
 
-## Step 2: Create Campaign Configuration File
+**Location:** `games/[campaign_name]/save_state/state.json`
 
-**Location:** `config/ai/[campaign_number].json`
-
-**Template:**
 ```json
 {
-  "campaign_id": [NEXT_ID],
-  "campaign_name": "[Campaign Name]",
-  "path": "games/[campaign_name]",
-  "ai_config": {
-    "model": "[model_identifier]",
-    "personality": "[personality_type]",
-    "settings_file": "config/ai/base_settings.json"
-  },
-  "session_tracking": {
-    "save_directory": "games/[campaign_name]/save_state/",
-    "log_directory": "games/[campaign_name]/logs/"
+  "campaign": "[Campaign Name]",
+  "created": "[YYYY-MM-DDTHH:MM:SS]",
+  "scenes": [],
+  "current_scene": null,
+  "party": [
+    {"name": "[Name]", "class": "[Class]", "hp": 10, "max_hp": 10}
+  ],
+  "actions_taken": [],
+  "party_position": [0, 0],
+  "movement_log": [],
+  "aiUrl": "http://192.168.0.105:11434/v1",
+  "aiModel": "qwen4:35b-a3b-q4_K_M",
+  "settings": {
+    "campaign_name": "[Campaign Name]",
+    "setting": "[World/setting]",
+    "tone": "[heroic|grimdark|lighthearted|mystery|intrigue]",
+    "difficulty": "[easy|standard|hard|deadly]",
+    "alignment": "[alignment]",
+    "rules": "5e",
+    "notes": "[freeform]"
   }
 }
 ```
 
-**AI Guidelines:**
-- `[NEXT_ID]`: Get the next available ID from config/main.json
-- `[model_identifier]`: Use existing model (e.g., "llm_v1") or specify new one
-- `[personality_type]`: Choose from: adventure_master, dungeon_master, roleplay_specialist
-- Update `config/main.json` after creating this file
+The server auto-fills missing party stats/race/inventory on load for the four classic characters; custom characters keep whatever fields you provide.
 
----
+### Step 3: Activate the Campaign
 
-## Step 3: Create Campaign README
+```bash
+echo "[campaign_name]" > games/active_campaign.txt
+```
+
+### Step 4 (Optional): Campaign README
 
 **Location:** `games/[campaign_name]/README.md`
 
-**Template:**
 ```markdown
 # [Campaign Name] - AI D&D Game
 
 ## Description
-[Describe the campaign premise, setting, and theme here]
+[Campaign premise, setting, theme, and tone]
 
 ## Characters
-- [Character Name] - [Class/Race/Background]
-- [Character Name] - [Class/Race/Background]
+- [Name] - [Class/Race/Background]
 
 ## Current Session
 - Status: ⏸️ Paused / 🟢 Active / ⏹️ Completed
 - Last played: [YYYY-MM-DD]
 
 ## Adventure Log
-See `docs/ADVENTURE_LOG.md` for logging format.
+See `../../docs/ADVENTURE_LOG.md` for the logging format.
 ```
 
----
+### Step 5 (Optional): Adventure Log Entry
 
-## Step 4: Update Main Configuration
+Add a section to `docs/ADVENTURE_LOG.md`:
 
-**Location:** `config/main.json`
-
-**AI Guidelines:**
-1. Add new game entry to the "games" array
-2. Assign next available ID (increment from highest existing ID)
-3. Set path correctly: `games/[campaign_name]`
-4. Reference appropriate AI config file from config/ai/ directory
-5. Initialize empty game_state object
-
----
-
-## Step 5: Update Adventure Log Template
-
-**Location:** `docs/ADVENTURE_LOG.md`
-
-**Template for new campaign entries:**
 ```markdown
 # Adventure Log - [Campaign Name]
 
 ## Session [YYYY-MM-DD] - Title: "[Session Title]"
 - **Scene:** [Description of the scene]
 - **Player Actions:** What players did
-- **AI Responses:** Narration, table rolls, outcomes  
+- **AI Responses:** Narration, table rolls, outcomes
 - **Results:** Advancement, loot, plot development
-
----
 ```
-
-**AI Guidelines:**
-- Add campaign name at top as section header
-- Create new session entries with dates and titles
-
----
-
-## Step 6: Copy Base AI Settings (Optional)
-
-If this campaign needs custom AI settings:
-
-1. Copy `config/ai/base_settings.json`
-2. Rename to: `config/ai/[campaign_name].json`
-3. Customize the model, personality, or system_commands as needed
-4. Update main.json to reference the new settings file
 
 ---
 
 ## Final Checklist
 
-- [ ] Directory structure created
-- [ ] Campaign config file created in `config/ai/`
-- [ ] README.md created with campaign description
-- [ ] `config/main.json` updated with new game entry
-- [ ] Adventure log template updated (optional)
-- [ ] Custom AI settings copied if needed
+- [ ] `games/<name>/save_state/state.json` written and valid JSON (`python3 -m json.tool`)
+- [ ] Campaign appears in `GET /api/campaigns`
+- [ ] `games/active_campaign.txt` points to it (or use the GUI 📂 Load menu)
+- [ ] Campaign README drafted (optional)
+- [ ] Adventure log section added (optional)
 
----
+## Managing Campaigns After Creation
 
-## Next Steps for Human User
+| Action | API | GUI |
+|--------|-----|-----|
+| List | `GET /api/campaigns` | ⚙️ → 🎲 Campaigns tab |
+| Switch active | `POST /api/campaign/switch` `{"campaign":"<name>"}` | 📂 Load Campaign → Load |
+| Delete all save data | `POST /api/campaign/delete` `{"campaign":"<name>"}` | 🗑️ Delete Campaign → Delete twice |
 
-After AI creates the structure:
-1. Review all created files
-2. Edit README.md to fill in campaign details
-3. Customize AI personality/settings as desired
-4. Update adventure log with initial setup notes
+To build this entire game from scratch, see [GAME_DESIGN_TEMPLATE.md](./GAME_DESIGN_TEMPLATE.md).

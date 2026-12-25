@@ -29,8 +29,8 @@ This document provides step-by-step instructions for an AI assistant to quickly 
 
 **AI Actions:**
 1. Read `[campaign_directory]/README.md` for world/setting info
-2. Load `config/main.json` to get current campaign list
-3. Check most recent save in `[campaign_directory]/save_state/session_data.json`
+2. List current campaigns: `curl http://localhost:8100/api/campaigns`
+3. Check most recent save in `[campaign_directory]/save_state/state.json`
 
 **User Communication:**
 > "Welcome back to **[Campaign Name]**! Based on our last session, we were at:  
@@ -220,7 +220,12 @@ This document provides step-by-step instructions for an AI assistant to quickly 
    - "Any specific themes or tone?" (horror, heroic, comedic)
    - "Number of characters initially?" (solo, party size)
 
-2. **Create Campaign Structure** (follow NEW_CAMPAIGN_TEMPLATE.md):
+2. **Create Campaign Structure** (preferred: `POST /api/campaign/new`, see NEW_CAMPAIGN_TEMPLATE.md):
+   ```bash
+   curl -X POST http://localhost:8100/api/campaign/new -H 'Content-Type: application/json' \
+     -d '{"party_name":"[New Campaign Name]","characters":[{"name":"[Hero]","class":"[Class]","max_hp":10}]}'
+   ```
+   Manual alternative:
    ```bash
    mkdir -p games/[new_campaign_name]/save_state
    mkdir -p games/[new_campaign_name]/logs
@@ -228,10 +233,9 @@ This document provides step-by-step instructions for an AI assistant to quickly 
    mkdir -p games/[new_campaign_name]/session_logs
    ```
 
-3. **Create Campaign Config:**
-   - `config/ai/campaign_[NEW_ID].json`
-   - Set appropriate model and personality settings
-   - Initialize in config/main.json
+3. **Configure AI settings:**
+   - Env vars at server start (`DND_AI_URL`, `DND_AI_MODEL`), or
+   - GUI ⚙️ Settings → 🔗 AI tab (stores `aiUrl`/`aiModel` in the campaign's state.json)
 
 4. **Draft Initial Campaign README:**
    - Setting description (era, world tone)
@@ -297,7 +301,7 @@ This document provides step-by-step instructions for an AI assistant to quickly 
 
 | Error | Likely Cause | AI Response | Solution |
 |-------|--------------|-------------|----------|
-| "Save file not found" | Campaign directory doesn't exist or was deleted | Check config/main.json for valid paths. If campaign missing, offer to create new one. | Create new campaign structure if appropriate |
+| "Save file not found" | Campaign directory doesn't exist or was deleted | Check `GET /api/campaigns` for valid campaigns. If campaign missing, offer to create new one. | Create new campaign via `POST /api/campaign/new` if appropriate |
 | "Character stats corrupted" | Invalid JSON in character file | Try loading backup from save_state/, offer reset option | Reset character to base stats with same class/level |
 | "No active characters found" | Campaign exists but no characters created yet | Offer to help create first character or start solo campaign | Guide user through character creation template |
 | "Timestamp too old (>30 days)" | Very old save from previous session | Warn user about stale data, offer earlier backups or fresh start | Reload from last known good backup if available |
@@ -444,11 +448,11 @@ Update game state    Save progress if natural break
 # Check directory structure exists
 test -d "games/campaign_one/save_state" && echo "OK"
 
-# Validate JSON config files
-python3 -m json.tool config/main.json > /dev/null && echo "Valid JSON"
+# Validate campaign state JSON
+python3 -m json.tool games/campaign_one/save_state/state.json > /dev/null && echo "Valid JSON"
 
-# List character count
-ls games/*/characters/*.json 2>/dev/null | wc -l
+# List campaign count
+ls -d games/*/save_state 2>/dev/null | wc -l
 ```
 
 ---
@@ -457,5 +461,5 @@ ls games/*/characters/*.json 2>/dev/null | wc -l
 
 - **Document Version**: 1.0.0
 - **Project Location**: `"DnD/"
-- **Last Updated**: 2026-12-24
+- **Last Updated**: 2026-12-25
 - **Recommended Use**: AI assistants managing DnD campaigns with session persistence

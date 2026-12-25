@@ -22,6 +22,7 @@ python3 game_server.py 8100
 7. [REST API Reference](#-rest-api-reference)
 8. [Campaign Management Workflows](#-campaign-management-workflows)
 9. [Troubleshooting](#-troubleshooting)
+10. [Rebuilding the Game](#-rebuilding-the-game)
 
 ---
 
@@ -168,13 +169,14 @@ Detailed workflow docs live in [docs/](docs/):
 |-----|---------|
 | [docs/GUIDE.md](docs/GUIDE.md) | Full user guide (installation, first playthrough, tips) |
 | [docs/API.md](docs/API.md) | Complete REST API reference with examples |
+| [docs/GAME_DESIGN_TEMPLATE.md](docs/GAME_DESIGN_TEMPLATE.md) | Build-from-scratch design specification: architecture, data shapes, prompts, API, GUI, acceptance criteria |
 | [docs/AI_WORKFLOW_GUIDE.md](docs/AI_WORKFLOW_GUIDE.md) | AI-assistant workflows: campaign creation, character management, session tracking |
 | [docs/SESSION_STARTUP_WORKFLOW.md](docs/SESSION_STARTUP_WORKFLOW.md) | Decision tree for starting/continuing sessions |
 | [docs/CHARACTER_CREATION_TEMPLATE.md](docs/CHARACTER_CREATION_TEMPLATE.md) | Consistent character creation steps |
-| [docs/NEW_CAMPAIGN_TEMPLATE.md](docs/NEW_CAMPAIGN_TEMPLATE.md) | New campaign directory + config setup |
+| [docs/NEW_CAMPAIGN_TEMPLATE.md](docs/NEW_CAMPAIGN_TEMPLATE.md) | New campaign creation (API-driven, with manual fallback) |
 | [docs/ADVENTURE_LOG.md](docs/ADVENTURE_LOG.md) | Session log format |
 
-**New campaign checklist:** `mkdir -p games/<name>/save_state games/<name>/logs` → create `config/ai/<n>.json` → start server → play.
+**New campaign checklist:** start the server → `POST /api/campaign/new` (or use the GUI's 🆕 Start New Campaign form) → the server creates `games/<party_name>/save_state/state.json`, activates it, and normalizes party stats → play. See [docs/NEW_CAMPAIGN_TEMPLATE.md](docs/NEW_CAMPAIGN_TEMPLATE.md).
 
 ## 🐛 Troubleshooting
 
@@ -185,6 +187,10 @@ Detailed workflow docs live in [docs/](docs/):
 | Port already in use | Start on another port: `python3 game_server.py 9090` |
 | Stale world state | Delete/reset `games/campaign_one/save_state/state.json` (server recreates defaults) |
 | Config modal empty | Open ⚙️ Settings, fill AI URL/model, Save Settings |
+
+## 🔁 Rebuilding the Game
+
+To recreate this game from scratch — e.g. in a new language, framework, or as a fork — use [docs/GAME_DESIGN_TEMPLATE.md](docs/GAME_DESIGN_TEMPLATE.md). It is a complete implementation-independent specification: vision and hard constraints, architecture and data-flow diagrams, all data shapes (scene, campaign state, terrain registry), the exact AI prompts, the full API contract, GUI layout/interaction rules, non-functional requirements, and a testable acceptance-criteria checklist.
 
 ---
 
