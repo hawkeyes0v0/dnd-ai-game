@@ -1,0 +1,198 @@
+{
+  "campaign": "dragon",
+  "created": "2026-12-25T01:45:40.381297",
+  "scenes": [
+    {
+      "id": 1798188388.487691,
+      "icon": "\ud83c\udfdb\ufe0f",
+      "terrain": "ruins",
+      "underground": false,
+      "name": "Tile East Of (1,0)",
+      "description": "TERRAIN: ruins\n\nA shattered terraced city climbs the eastern ridge, its stairways broken mid-flight and its columns furred with pale lichen that glows faintly when the moon is out. Nobody remembers what called here before the reckoning, only that the mortar is warm to the touch and the carvings on every lintel have been chiseled smooth by someone who feared reading them. Goats pick among the fallen capitals, and at the heart of the ruin a single doorway stands open onto nothing, its threshold worn into a shallow bowl by ten thousand years of careful feet.",
+      "coordinates": [
+        60.65,
+        42
+      ],
+      "ai_used": true,
+      "grid": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": 1798188486.950462,
+      "icon": "\ud83c\udf3e",
+      "terrain": "plains",
+      "underground": false,
+      "name": "Plains Region",
+      "description": "Exploring the plains tile",
+      "coordinates": [
+        84.24,
+        38.59
+      ],
+      "ai_used": false,
+      "grid": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 1798188582.686915,
+      "icon": "\ud83c\udfdb\ufe0f",
+      "terrain": "ruins",
+      "underground": false,
+      "name": "Tile South Of (2,1)",
+      "description": "TERRAIN: ruins\n\nHalf-swallowed by sand, a colonnade of pale stone arches rises from the dunes here, each pillar carved with the faces of a deity whose name no living tongue remembers. At the center stands a broken sundial the size of a millstone, its gnomon snapped off, though travelers swear its shadow still moves against the sun. Locals leave copper coins in the cracks between flagstones \u2014 payment, they say, for something that was once owed and never forgotten.",
+      "coordinates": [
+        58.96,
+        73.37
+      ],
+      "ai_used": true,
+      "grid": [
+        2,
+        1
+      ]
+    }
+  ],
+  "current_scene": 1798188582.686915,
+  "party": [
+    {
+      "name": "Kaelen",
+      "class": "Fighter",
+      "hp": 10,
+      "max_hp": 10,
+      "stats": {
+        "STR": 16,
+        "DEX": 12,
+        "CON": 14,
+        "INT": 10,
+        "WIS": 10,
+        "CHA": 12
+      },
+      "race": "Human",
+      "inventory": [
+        "Longsword",
+        "Shield",
+        "Chain Mail",
+        "Explorer's Pack",
+        "Healing Potion x2"
+      ]
+    },
+    {
+      "name": "Lyra",
+      "class": "Rogue",
+      "hp": 10,
+      "max_hp": 10,
+      "stats": {
+        "STR": 10,
+        "DEX": 16,
+        "CON": 12,
+        "INT": 12,
+        "WIS": 10,
+        "CHA": 10
+      },
+      "race": "Halfling",
+      "inventory": [
+        "Shortbow",
+        "Dagger x2",
+        "Thieves' Tools",
+        "Rope",
+        "Grappling Hook"
+      ]
+    },
+    {
+      "name": "Finnian",
+      "class": "Wizard",
+      "hp": 10,
+      "max_hp": 10,
+      "stats": {
+        "STR": 8,
+        "DEX": 12,
+        "CON": 10,
+        "INT": 16,
+        "WIS": 13,
+        "CHA": 10
+      },
+      "race": "High Elf",
+      "inventory": [
+        "Spellbook",
+        "Component Pouch",
+        "Arcane Focus (crystal)",
+        "Scrolls x3"
+      ]
+    },
+    {
+      "name": "Thalia",
+      "class": "Cleric",
+      "hp": 10,
+      "max_hp": 10,
+      "stats": {
+        "STR": 11,
+        "DEX": 10,
+        "CON": 12,
+        "INT": 10,
+        "WIS": 16,
+        "CHA": 14
+      },
+      "race": "Human",
+      "inventory": [
+        "Mace",
+        "Holy Symbol",
+        "Scale Mail",
+        "Healing Potion x3"
+      ]
+    }
+  ],
+  "actions_taken": [],
+  "party_position": [
+    2,
+    1
+  ],
+  "movement_log": [
+    {
+      "from": [
+        0,
+        0
+      ],
+      "to": [
+        1,
+        0
+      ],
+      "direction": "east"
+    },
+    {
+      "from": [
+        1,
+        0
+      ],
+      "to": [
+        2,
+        0
+      ],
+      "direction": "east"
+    },
+    {
+      "from": [
+        2,
+        0
+      ],
+      "to": [
+        2,
+        1
+      ],
+      "direction": "south"
+    }
+  ],
+  "aiUrl": "http://192.168.0.105:11434/v1",
+  "aiModel": "qwen4:35b-a3b-q4_K_M",
+  "settings": {
+    "campaign_name": "dragon",
+    "setting": "wild west",
+    "tone": "heroic",
+    "difficulty": "standard",
+    "alignment": "lawful",
+    "rules": "5e",
+    "party_name": "dragon",
+    "notes": ""
+  }
+}

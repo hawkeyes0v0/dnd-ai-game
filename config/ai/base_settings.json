@@ -1,0 +1,29 @@
+{
+  "ai_model": "qwen4:35b-a3b-q4_K_M",
+  "game_rules": "5e",
+  "party_size": 4,
+  "combat_system": "turn_based",
+  "world_generation": {
+    "encounters_per_hour": 3,
+    "treasure_tables_enabled": true
+  },
+  "character_templates": {
+    "warrior": {
+      "hit_die": 10,
+      "hp_bonus": 6
+    },
+    "rogue": {
+      "hit_die": 8,
+      "hp_bonus": 4
+    },
+    "wizard": {
+      "hit_die": 6,
+      "hp_bonus": 2
+    },
+    "cleric": {
+      "hit_die": 8,
+      "hp_bonus": 3
+    }
+  },
+  "ai_url": "http://192.168.0.105:11434/v1"
+}

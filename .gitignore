@@ -1,0 +1,34 @@
+# AI D&D Games Project - Git Ignore Rules
+
+# Log files and temporary data
+*.log
+logs/**/*
+save_state/*.tmp
+node_modules/
+
+# Save state directories (per-campaign)
+games/*/save_state/session_data.json
+games/*/save_state/chat_history.json
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS specific files
+.DS_Store
+Thumbs.db
+
+# Environment variables
+.env
+.env.local
+
+# Package lock files (if using Node.js later)
+package-lock.json
+yarn.lock

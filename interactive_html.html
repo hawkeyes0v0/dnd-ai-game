@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎲 AI D&D Game</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #1a2332, #2d3b58); min-height: 100vh; padding: 10px; color: white; }
+        .container { max-width: 1120px; margin: 0 auto; }
+        h1 { text-align: center; font-size: 1.6em; margin-bottom: 3px; }
+        .subtitle { text-align: center; color: #aaaaff; margin-bottom: 10px; font-size: 0.9em; }
+        .config-btn { position: fixed; top: 15px; right: 20px; width: 36px; height: 36px; border-radius: 8px; background: linear-gradient(135deg, #ff9800, #ffb74d); border: none; cursor: pointer; font-size: 20px; color: white; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(255,152,0,0.4); transition: all 0.2s; z-index: 100; }
+        .config-btn:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(255,152,0,0.6); }
+        .config-modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); display: none; align-items: center; justify-content: center; z-index: 200; }
+        .config-modal.open { display: flex; }
+        .config-content { background: linear-gradient(135deg, #2d3b58, #3a4b6a); border-radius: 16px; padding: 18px 22px; max-width: 460px; width: 90%; max-height: 80vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+        .config-section { margin-bottom: 25px; }
+        .config-tab-bar { display: flex; gap: 6px; margin-bottom: 12px; }
+        .config-tab { flex: 1; padding: 8px 4px; background: rgba(26,35,50,0.8); border: 1px solid #4a5b7a; border-radius: 8px; color: #aabbdd; font-size: 12px; font-weight: bold; cursor: pointer; transition: all 0.15s; }
+        .config-tab:hover { filter: brightness(1.25); }
+        .config-tab.active { background: linear-gradient(135deg, #ffd54f, #ffa726); color: #1a2332; border-color: #ffd54f; }
+        .config-tab-panel { display: none; }
+        .config-tab-panel.active { display: block; }
+        .config-section h4 { color: #ffd54f; margin-bottom: 12px; font-size: 1.1em; display: flex; align-items: center; gap: 8px; }
+        .config-setting { background: rgba(0,0,0,0.2); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; border: 1px solid #3a4b6a; }
+        .config-setting label { display: block; margin-bottom: 4px; color: #aaaaff; font-size: 0.9em; }
+        .config-setting input, .config-setting select { width: 100%; padding: 7px 8px; background: #1a2332; border: 2px solid #4fc3f7; border-radius: 6px; color: white; font-size: 13px; }
+        .config-button-row { display: flex; gap: 10px; margin-top: 10px; }
+        .config-btn-primary { flex: 1; padding: 9px; background: linear-gradient(135deg, #64b5f6, #2196f3); border: none; border-radius: 8px; color: white; font-weight: bold; cursor: pointer; transition: all 0.2s; }
+        .config-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(79,195,247,0.6); }
+        .ai-status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: rgba(76,175,80,0.2); border-radius: 20px; color: #81c784; font-size: 13px; }
+        .ai-status-badge.offline { background: rgba(244,67,54,0.2); color: #e53935; }
+        .tile-map { display: grid; gap: 4px; justify-content: start; }
+        .tile { width: 52px; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 8px; background: rgba(30,42,60,0.8); border: 1px solid #3a4b6a; color: #8899bb; font-size: 22px; cursor: default; transition: all 0.2s; }
+        .tile.discovered { background: linear-gradient(135deg, #1565c0, #0d47a1); border: 2px solid #42a5f5; color: white; cursor: pointer; }
+        .tile.discovered:hover { transform: scale(1.08); box-shadow: 0 0 12px rgba(66,165,245,0.8); }
+        .tile.current { background: linear-gradient(135deg, #ff9800, #e65100); border-color: #ffcc80; box-shadow: 0 0 14px rgba(255,152,0,0.9); }
+        .layer-underline { background: radial-gradient(circle, #12100e, #060505); border: 1px dashed #4a3f2e; padding: 8px; border-radius: 8px; margin-top: 6px; }
+        .tile-label { font-size: 8px; max-width: 48px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .dpad { display: grid; grid-template-areas: ". n ." "w c e" ". s ."; gap: 6px; justify-content: center; margin-top: 10px; }
+        .dpad button { width: 56px; height: 36px; font-size: 18px; font-weight: bold; border: none; border-radius: 8px; background: linear-gradient(135deg, #4fc3f7, #2196f3); color: white; cursor: pointer; }
+        .dpad button:hover { filter: brightness(1.2); }
+        .dpad .center { background: linear-gradient(135deg, #ffd54f, #ffa726); color: #1a2332; }
+        .loading-spinner { display: inline-block; width: 18px; height: 18px; border: 3px solid #3a4b6a; border-top-color: #4fc3f7; border-radius: 50%; animation: spin 0.9s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        #scene-interact { width: 100%; min-height: 48px; margin-top: 6px; padding: 8px; background: rgba(26,35,50,0.9); border: 2px solid #4a90e2; border-radius: 8px; color: white; font-size: 14px; resize: vertical; }
+        #scene-response { margin-top: 6px; padding: 10px; background: rgba(74,144,226,0.12); border-radius: 8px; white-space: pre-wrap; max-height: 180px; overflow-y: auto; display: none; }
+        .panel { background: rgba(45, 59, 88, 0.9); border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; border: 1px solid #3a4b6a; }
+        .hp-bar-container { width: 100%; height: 18px; background: #3a4b6a; border-radius: 10px; margin-top: 8px; overflow: hidden; }
+        .hp-bar { height: 100%; transition: width 0.5s ease; }
+        .char-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .campaign-modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.75); display: none; align-items: flex-start; justify-content: center; z-index: 300; overflow-y: auto; padding: 30px 10px; }
+        .campaign-modal.open { display: flex; }
+        .campaign-content { background: linear-gradient(135deg, #2d3b58, #3a4b6a); border-radius: 16px; padding: 24px; max-width: 720px; width: 95%; box-shadow: 0 20px 50px rgba(0,0,0,0.6); }
+        .campaign-content h2 { margin-bottom: 12px; }
+        .campaign-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .campaign-grid .full { grid-column: 1 / -1; }
+        .campaign-field label { display: block; font-size: 0.85em; color: #aaaaff; margin-bottom: 3px; }
+        .campaign-field input, .campaign-field select, .campaign-field textarea { width: 100%; padding: 8px; background: #1a2332; border: 2px solid #4a90e2; border-radius: 6px; color: white; font-size: 14px; }
+        .char-row { display: grid; grid-template-columns: 2fr 1.2fr 0.8fr 0.8fr 1fr auto; gap: 6px; margin-bottom: 6px; align-items: center; }
+        .char-row input, .char-row select { padding: 6px; background: #1a2332; border: 1px solid #4a90e2; border-radius: 6px; color: white; font-size: 13px; }
+        .char-row .remove-ch { background: #e53935; border: none; color: white; border-radius: 6px; cursor: pointer; padding: 6px 10px; }
+        .char-row-header { display: grid; grid-template-columns: 2fr 1.2fr 0.8fr 0.8fr 1fr auto; gap: 6px; font-size: 0.75em; color: #8899bb; margin-bottom: 4px; }
+        @media (max-width: 700px) { .campaign-grid { grid-template-columns: 1fr; } .char-row, .char-row-header { grid-template-columns: 1fr 1fr; } }
+        .game-layout { display: grid; grid-template-columns: 220px 1fr 240px; gap: 10px; align-items: start; }
+        .sidebar { display: flex; flex-direction: column; gap: 8px; position: sticky; top: 10px; }
+        .char-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+        .map-row { display: flex; gap: 12px; align-items: flex-start; }
+        @media (max-width: 900px) { .game-layout { grid-template-columns: 1fr; } .sidebar { position: static; } }
+        .char-card { background: linear-gradient(135deg, #2d3b58, #3a4b6a); border-radius: 8px; padding: 8px; text-align: center; font-size: 0.9em; }
+        .char-detail { font-size: 11px; color: #aabbdd; margin-top: 4px; }
+        .char-stats { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin-top: 6px; }
+        .char-stats span { background: rgba(26,35,50,0.9); border: 1px solid #4a5b7a; border-radius: 6px; padding: 1px 6px; font-size: 10px; color: #ffd54f; cursor: help; }
+        .char-stats b { color: #8899bb; font-weight: normal; }
+        .action-chip { background: rgba(26,35,50,0.9); border: 1px solid #4a90e2; color: #cfe8ff; border-radius: 16px; padding: 4px 12px; font-size: 12px; cursor: pointer; transition: all 0.15s; }
+        .action-chip:hover { background: #1565c0; color: white; transform: translateY(-1px); }
+        .scene-display { background: linear-gradient(135deg, #2d3b58, #3a4b6a); min-height: 90px; max-height: 220px; overflow-y: auto; padding: 12px; border-radius: 8px; font-style: italic; margin-top: 6px; }
+        .map-container { position: relative; width: 100%; height: 250px; background: radial-gradient(circle, #1e3a5f, #0d1b2a); border-radius: 10px; margin-top: 10px; overflow: hidden; }
+        .map-node { position: absolute; width: 60px; height: 60px; background: radial-gradient(circle at 30% 30%, #64b5f6, #1976d2); border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; box-shadow: 0 4px 15px rgba(79,195,247,0.6); transition: all 0.3s ease; z-index: 2; border: 2px solid #4fc3f7; }
+        .map-node:hover { transform: scale(1.15); box-shadow: 0 6px 20px rgba(79,195,247,0.8); }
+        .map-node.visited { border-color: #4caf50; background: radial-gradient(circle at 30% 30%, #81c784, #2e7d32); }
+        .ai-status { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; border-radius: 8px; margin-bottom: 0; }
+        .status-ai-connected { background: rgba(76,175,80,0.2); color: #81c784; }
+        .server-status { padding: 6px 12px; border-radius: 8px; margin-bottom: 0; display: inline-block; font-size: 0.9em; }
+        .server-connected { background: rgba(76,175,80,0.2); color: #81c784; }
+        .server-disconnected { background: rgba(244,67,54,0.2); color: #e53935; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🎲 AI D&D Game</h1>
+    <p class="subtitle">Connects to backend Python game server for full functionality</p>
+
+    <button id="config-btn" class="config-btn" title="Settings">⚙️</button>
+
+    <div class="game-layout">
+        <!-- LEFT SIDEBAR: Party info -->
+        <!-- LEFT SIDEBAR: Party -->
+        <div class="sidebar">
+            <div class="panel">
+                <h2 style="margin-bottom:4px;">👥 Party</h2>
+                <div class="char-grid" style="grid-template-columns:1fr;gap:8px;">
+                    <div class="char-card"><h3>Kaelen (Fighter)</h3><div class="char-detail">Human</div><div class="hp-bar-container"><div class="hp-bar" id="hp1" style="width:62%;">❤️ 25/40</div></div><div class="char-stats"><span title="STR: 16"><b>STR</b> 16</span><span title="DEX: 12"><b>DEX</b> 12</span><span title="CON: 14"><b>CON</b> 14</span><span title="INT: 10"><b>INT</b> 10</span><span title="WIS: 10"><b>WIS</b> 10</span><span title="CHA: 12"><b>CHA</b> 12</span></div><div class="char-detail"><b>🎒 Inventory:</b> Longsword, Shield, Chain Mail, Explorer's Pack, Healing Potion x2</div></div>
+                    <div class="char-card"><h3>Lyra (Rogue)</h3><div class="char-detail">Halfling</div><div class="hp-bar-container"><div class="hp-bar" id="hp2" style="width:56%;">❤️ 17/30</div></div><div class="char-stats"><span title="STR: 10"><b>STR</b> 10</span><span title="DEX: 16"><b>DEX</b> 16</span><span title="CON: 12"><b>CON</b> 12</span><span title="INT: 12"><b>INT</b> 12</span><span title="WIS: 10"><b>WIS</b> 10</span><span title="CHA: 10"><b>CHA</b> 10</span></div><div class="char-detail"><b>🎒 Inventory:</b> Shortbow, Dagger x2, Thieves' Tools, Rope, Grappling Hook</div></div>
+                    <div class="char-card"><h3>Finnian (Wizard)</h3><div class="char-detail">High Elf</div><div class="hp-bar-container"><div class="hp-bar" id="hp3" style="width:44%;">❤️ 11/25</div></div><div class="char-stats"><span title="STR: 8"><b>STR</b> 8</span><span title="DEX: 12"><b>DEX</b> 12</span><span title="CON: 10"><b>CON</b> 10</span><span title="INT: 16"><b>INT</b> 16</span><span title="WIS: 13"><b>WIS</b> 13</span><span title="CHA: 10"><b>CHA</b> 10</span></div><div class="char-detail"><b>🎒 Inventory:</b> Spellbook, Component Pouch, Arcane Focus (crystal), Scrolls x3</div></div>
+                    <div class="char-card"><h3>Thalia (Cleric)</h3><div class="char-detail">Human</div><div class="hp-bar-container"><div class="hp-bar" id="hp4" style="width:52%;">❤️ 21/40</div></div><div class="char-stats"><span title="STR: 11"><b>STR</b> 11</span><span title="DEX: 10"><b>DEX</b> 10</span><span title="CON: 12"><b>CON</b> 12</span><span title="INT: 10"><b>INT</b> 10</span><span title="WIS: 16"><b>WIS</b> 16</span><span title="CHA: 14"><b>CHA</b> 14</span></div><div class="char-detail"><b>🎒 Inventory:</b> Mace, Holy Symbol, Scale Mail, Healing Potion x3</div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CENTER: Map + Scene -->
+        <div class="center-col">
+            <div class="panel">
+                <h2 style="margin-bottom:4px;">🗺️ World Map <span id="pos-label" style="font-size:0.7em;color:#ffd54f;"></span></h2>
+                <div style="margin-bottom:6px;">
+                    <button onclick="toggleLayer()" id="layer-toggle" style="background:linear-gradient(135deg,#8d6e63,#5d4037);color:white;border:none;padding:6px 14px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:0.9em;">⛏️ Toggle Layer (Below Ground)</button>
+                </div>
+                <p style="font-size:0.85em;color:#aaaaff;margin-bottom:6px;">Move one tile N/S/E/W with the D-pad or arrow keys — unexplored tiles generate new AI scenes. Click a tile to view its scene below. Toggle layers for caves below ground.</p>
+                <div class="map-row">
+                    <div>
+                        <div id="map-container" class="tile-map"></div>
+                        <div id="cave-map-container" class="tile-map layer-underline" style="display:none;"></div>
+                    </div>
+                    <div class="dpad" style="margin-top:0;">
+                        <span></span>
+                        <button onclick="moveDirection('north')" title="Move North (↑)">⬆ N</button>
+                        <span></span>
+                        <button onclick="moveDirection('west')" title="Move West (←)">⬅ W</button>
+                        <button class="center" onclick="showCurrentScene()" title="Current position">📍</button>
+                        <button onclick="moveDirection('east')" title="Move East (→)">➡ E</button>
+                        <span></span>
+                        <button onclick="moveDirection('south')" title="Move South (↓)">⬇ S</button>
+                        <span></span>
+                    </div>
+                </div>
+                <div id="scene-loading" style="display:none;align-items:center;gap:8px;justify-content:center;margin-top:8px;font-size:0.9em;color:#8899bb;">
+                    <span class="loading-spinner"></span> Loading...
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2 style="margin-bottom:4px;">🌍 Scene Description <span id="viewing-label" style="font-size:0.7em;color:#8899bb;"></span></h2>
+                <div id="scene-display" class="scene-display">Welcome! Move the party to discover scenes...</div>
+                <div id="viewed-scene" style="display:none;margin-top:6px;padding:10px;max-height:160px;overflow-y:auto;background:rgba(26,35,50,0.9);border:1px dashed #4a90e2;border-radius:8px;white-space:pre-wrap;"></div>
+                <div style="margin-top:6px;font-size:12px;color:#8899bb;">⚔️ Available actions:</div>
+                <div id="scene-actions" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;"></div>
+                <textarea id="scene-interact" placeholder="Interact with the current scene... e.g. &quot;I search the area for hidden doors&quot;" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();interactWithScene();}"></textarea>
+                <div style="margin-top:6px;display:flex;gap:8px;align-items:center;">
+                    <button onclick="interactWithScene()" style="background:linear-gradient(135deg,#26c6da,#0097a7);color:white;border:none;padding:8px 18px;border-radius:8px;font-weight:bold;cursor:pointer;">📨 Send to AI</button>
+                    <span style="font-size:0.85em;color:#8899bb;">Enter to send, Shift+Enter for newline</span>
+                </div>
+                <div id="scene-response"></div>
+            </div>
+        </div>
+
+        <!-- RIGHT SIDEBAR: Status + AI status + controls + log -->
+        <div class="sidebar">
+            <div class="panel">
+                <h2 style="margin-bottom:4px;">📊 Status</h2>
+                <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;">
+                    <span id="status-badge" class="server-status server-disconnected">Connecting to game server...</span>
+                    <span id="ai-status-badge" class="ai-status-badge offline">🤖 AI: checking...</span>
+                </div>
+            </div>
+            <div class="panel">
+                <h2 style="margin-bottom:4px;">🔧 Controls</h2>
+                <div style="display:flex;gap:8px;margin-top:4px;flex-wrap:wrap;">
+                    <button onclick="saveGame()" style="background:#5cb85c;color:white;border:none;padding:8px 18px;border-radius:8px;font-weight:bold;cursor:pointer;">💾 Save</button>
+                    <button onclick="loadGame()" style="background:#f0ad4e;color:white;border:none;padding:8px 18px;border-radius:8px;font-weight:bold;cursor:pointer;">📂 Load</button>
+                </div>
+            </div>
+            <div class="panel">
+                <h2 style="margin-bottom:4px;">📜 Discovery Log</h2>
+                <div id="discovery-log" class="logs"></div>
+            </div>
+        </div>
+    </div>
+
+<script>
+const API_BASE = '/api';  // Relative - will be resolved by browser
+const gameState = { scenes: [], aiConnected: false };
+
+function updateServerStatus(connected, note) {
+    const badge = document.getElementById('status-badge');
+    if (!badge) return;
+    if (connected) {
+        badge.className = 'server-status server-connected';
+        badge.textContent = '✅ Connected to game server' + (note ? ` (${note})` : '');
+    } else {
+        badge.className = 'server-status server-disconnected';
+        badge.textContent = '⚠️ Offline - using localStorage' + (note ? ` (${note})` : '');
+    }
+}
+
+// Fetch saved scenes on load
+async function loadScenes() {
+    try {
+        const response = await fetch(`${API_BASE}/scenes`);
+        const data = await response.json();
+        
+        if (data.scenes) {
+            gameState.scenes = data.scenes;
+            renderMap();
+            updateServerStatus(true);
+            syncPartyPosition();
+            console.log('Loaded', data.scenes.length, 'scenes from server');
+        }
+    } catch (error) {
+        console.log('Could not connect to game server. Using local storage.');
+        // Fallback to localStorage if no backend
+        const saved = localStorage.getItem('dnd_scenes');
+        if (saved) {
+            gameState.scenes = JSON.parse(saved);
+            renderMap();
+        }
+        updateServerStatus(false, 'offline');
+    }
+}
+
+// ---- Terrain tile registry (mirrors tile_registry.py) ----
+const TERRAIN_TILES = {
+    plains:'🌾', forest:'🌲', dark_forest:'🌑', mountains:'⛰️', hills:'🏔️',
+    desert:'🏜️', swamp:'🐸', coast:'🏖️', ocean:'🌊', river:'🛶', lake:'🦢',
+    tundra:'🧊', jungle:'🌴', cave:'🕳️', volcano:'🌋', ruins:'🏛️', castle:'🏰',
+    city:'🏙️', village:'🏘️', town:'🏘️', dungeon:'⛓️', temple:'🛕', tower:'🗼',
+    bridge:'🌉', keep:'🏯', mine:'⛏️', port:'⚓', farm:'🚜', graveyard:'🪦',
+    inn:'🍺', market:'🏪', campsite:'🏕️', oasis:'🌴', glacier:'🏔️',
+    badlands:'🟥', crystal_cave:'💎'
+};
+const TERRAIN_KEYWORDS = [
+    ['dark forest','dark_forest'],['enchanted forest','forest'],['wood','forest'],['tree','forest'],['forest','forest'],
+    ['mountain','mountains'],['peak','mountains'],['alpine','mountains'],['hill','hills'],['barrow','hills'],
+    ['desert','desert'],['dune','desert'],['sand','desert'],['waste','badlands'],['badlands','badlands'],['canyon','badlands'],
+    ['swamp','swamp'],['marsh','swamp'],['bog','swamp'],['mire','swamp'],
+    ['coast','coast'],['beach','coast'],['shore','coast'],['ocean','ocean'],['sea','ocean'],
+    ['river','river'],['stream','river'],['ford','river'],['lake','lake'],['pool','lake'],
+    ['tundra','tundra'],['ice','tundra'],['snow','tundra'],['frost','tundra'],['jungle','jungle'],
+    ['crystal','crystal_cave'],['geode','crystal_cave'],['cave','cave'],['cavern','cave'],['grotto','cave'],['tunnel','cave'],
+    ['volcano','volcano'],['lava','volcano'],['ruin','ruins'],['temple','temple'],['shrine','temple'],
+    ['castle','castle'],['fortress','castle'],['citadel','castle'],['keep','keep'],
+    ['city','city'],['metropolis','city'],['town','town'],['village','village'],['hamlet','village'],['settlement','village'],
+    ['dungeon','dungeon'],['prison','dungeon'],['crypt','dungeon'],
+    ['tower','tower'],['spire','tower'],['lighthouse','tower'],['bridge','bridge'],
+    ['mine','mine'],['quarry','mine'],['port','port'],['harbor','port'],['dock','port'],
+    ['farm','farm'],['field','farm'],['grain','farm'],['graveyard','graveyard'],['cemetery','graveyard'],['tomb','graveyard'],
+    ['inn','inn'],['tavern','inn'],['market','market'],['bazaar','market'],['camp','campsite'],['oasis','oasis'],
+    ['plains','plains'],['steppe','plains'],['grassland','plains']
+];
+function classifyTerrain(text) {
+    const t = (text || '').toLowerCase();
+    for (const [kw, terrain] of TERRAIN_KEYWORDS) {
+        if (t.includes(kw)) return terrain;
+    }
+    return 'plains';
+}
+function tileIconFor(scene) {
+    if (scene.terrain && TERRAIN_TILES[scene.terrain]) return TERRAIN_TILES[scene.terrain];
+    return TERRAIN_TILES[classifyTerrain(scene.name + ' ' + (scene.description || ''))];
+}
+
+// ---- Tile grid map ----
+let partyPos = [0, 0]; // [x, y]
+
+let currentLayer = 'surface'; // 'surface' | 'underground'
+
+function isUnderground(scene) {
+    return ['cave', 'crystal_cave', 'dungeon', 'mine'].includes(scene.terrain);
+}
+
+function sceneAt(x, y) {
+    return gameState.scenes.find(s => s.grid && s.grid[0] === x && s.grid[1] === y);
+}
+
+function renderGrid(containerId, layer) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    container.innerHTML = '';
+
+    const cells = new Map();
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    gameState.scenes.forEach(s => {
+        if (!s.grid) return;
+        if (layer === 'underground' ? !isUnderground(s) : isUnderground(s)) return;
+        const [x, y] = s.grid;
+        cells.set(`${x},${y}`, s);
+        minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+    });
+
+    // Always render at least a 3x3 grid centered on the origin so a fresh
+    // campaign doesn't show as empty space until the first move.
+    minX = Math.min(minX, -1); maxX = Math.max(maxX, 1);
+    minY = Math.min(minY, -1); maxY = Math.max(maxY, 1);
+
+    const cols = maxX - minX + 1;
+    container.style.gridTemplateColumns = `repeat(${cols}, 52px)`;
+
+    for (let y = minY; y <= maxY; y++) {
+        for (let x = minX; x <= maxX; x++) {
+            const tile = document.createElement('div');
+            const scene = cells.get(`${x},${y}`);
+            const isCurrent = partyPos[0] === x && partyPos[1] === y;
+            if (scene) {
+                tile.className = 'tile discovered' + (isCurrent ? ' current' : '');
+                const icon = tileIconFor(scene);
+                const terrainLabel = scene.terrain ? String(scene.terrain).replace('_', ' ') : classifyTerrain(scene.name);
+                tile.innerHTML = `<span>${icon}</span><span class="tile-label">${(scene.name || '').replace(/</g,'&lt;')}</span>`;
+                tile.title = `${scene.name || 'Scene'} — ${terrainLabel} (${x}, ${y}) — click to view below the map`;
+                tile.onclick = () => viewTileScene(scene);
+            } else if (isCurrent) {
+                tile.className = 'tile current';
+                tile.textContent = '❓';
+                tile.title = `Party position (${x}, ${y})`;
+            } else {
+                tile.className = 'tile';
+            }
+            container.appendChild(tile);
+        }
+    }
+}
+
+function renderMap() {
+    renderGrid('map-container', currentLayer);
+    renderGrid('cave-map-container', 'underground');
+    const posLabel = document.getElementById('pos-label');
+    if (posLabel) posLabel.textContent = `Party at (${partyPos[0]}, ${partyPos[1]})`;
+    const toggle = document.getElementById('layer-toggle');
+    if (toggle) toggle.textContent = currentLayer === 'underground' ? '🌍 Toggle Layer (Above Ground)' : '⛏️ Toggle Layer (Below Ground)';
+    updateAiStatusBadge();
+}
+
+async function updateAiStatusBadge() {
+    const badge = document.getElementById('ai-status-badge');
+    if (!badge) return;
+    try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+        if (data.ai_connected) {
+            badge.className = 'ai-status-badge';
+            badge.textContent = `🤖 AI: connected (${data.ai_model || 'model'})`;
+        } else {
+            badge.className = 'ai-status-badge offline';
+            badge.textContent = '🤖 AI: offline (fallback tiles)';
+        }
+    } catch (e) {
+        badge.className = 'ai-status-badge offline';
+        badge.textContent = '🤖 AI: unreachable';
+    }
+}
+
+function toggleLayer() {
+    currentLayer = currentLayer === 'surface' ? 'underground' : 'surface';
+    const cave = document.getElementById('cave-map-container');
+    if (cave) cave.style.display = currentLayer === 'underground' ? 'grid' : 'none';
+    renderMap();
+}
+
+// Viewing a tile only shows its description below the map — it does NOT move the party.
+function viewTileScene(scene) {
+    const box = document.getElementById('viewed-scene');
+    const label = document.getElementById('viewing-label');
+    if (!box) return;
+    const terrain = scene.terrain ? String(scene.terrain).replace('_', ' ') : classifyTerrain(scene.name);
+    box.style.display = 'block';
+    box.textContent = `${tileIconFor(scene)} ${scene.name || 'Unnamed scene'} — ${terrain} at (${scene.grid[0]}, ${scene.grid[1]})\n\n${scene.description || 'No description.'}`;
+    if (label) label.textContent = `(viewing tile ${scene.grid[0]}, ${scene.grid[1]} — party is at ${partyPos[0]}, ${partyPos[1]})`;
+}
+
+function showCurrentScene() {
+    const scene = sceneAt(partyPos[0], partyPos[1]);
+    const display = document.getElementById('scene-display');
+    if (scene) {
+        display.textContent = scene.description || '';
+        viewTileScene(scene);
+    } else {
+        display.textContent = `You stand at (${partyPos[0]}, ${partyPos[1]}) on unexplored ground. Move in a direction to discover what lies here.`;
+        const box = document.getElementById('viewed-scene');
+        if (box) { box.style.display = 'none'; box.textContent = ''; }
+        const label = document.getElementById('viewing-label');
+        if (label) label.textContent = '';
+    }
+    renderSceneActions();
+    renderMap();
+}
+
+async function moveDirection(direction) {
+    if (!direction) { showCurrentScene(); return; }
+    const log = document.getElementById('discovery-log');
+    const loading = document.getElementById('scene-loading');
+    if (loading) loading.style.display = 'flex';
+    try {
+        const res = await fetch('/api/move', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ direction })
+        });
+        const data = await res.json();
+        if (data.error) {
+            alert(data.error);
+            return;
+        }
+        partyPos = data.party_position;
+        if (data.created) {
+            gameState.scenes.push(data.scene);
+            localStorage.setItem('dnd_scenes', JSON.stringify(gameState.scenes));
+            if (log) {
+                const entry = document.createElement('div');
+                entry.className = 'log-entry';
+                entry.textContent = `🆕 Discovered ${data.scene.name} at (${partyPos[0]}, ${partyPos[1]}) moving ${direction}`;
+                log.prepend(entry);
+            }
+        } else if (log) {
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.textContent = `↩️ Moved ${direction} to (${partyPos[0]}, ${partyPos[1]})`;
+            log.prepend(entry);
+        }
+        triggerTransition();
+        showCurrentScene();
+    } catch (err) {
+        console.error('Move failed:', err);
+        alert('Could not reach game server.');
+    } finally {
+        if (loading) loading.style.display = 'none';
+    }
+}
+
+// Arrow keys move the party
+document.addEventListener('keydown', e => {
+    if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+    const map = { ArrowUp: 'north', ArrowDown: 'south', ArrowLeft: 'west', ArrowRight: 'east' };
+    if (map[e.key]) { e.preventDefault(); moveDirection(map[e.key]); }
+});
+
+function navigateTo(scene) {
+    triggerTransition();
+    document.getElementById('scene-display').textContent = scene.description;
+    const resp = document.getElementById('scene-response');
+    if (resp) { resp.style.display = 'none'; resp.textContent = ''; }
+    const interact = document.getElementById('scene-interact');
+    if (interact) interact.focus();
+    renderSceneActions();
+}
+
+// Classic D&D actions offered for the current scene; clicking one runs it through the AI DM.
+const SCENE_ACTIONS = [
+    ['🔍 Explore', 'I explore the area, searching for hidden doors, secret passages, and points of interest'],
+    ['👀 Look Around', 'I take a careful look around the surroundings and survey the scene'],
+    ['👂 Listen', 'I listen closely for sounds that might reveal danger or hidden creatures'],
+    ['⚔️ Fight', 'I attack the nearest hostile threat'],
+    ['🛌 Rest', 'The party makes a safe camp and rests to recover HP'],
+    ['💰 Trade', 'I trade with local merchants for potions, scrolls, and equipment'],
+    ['🧙 Cast a Spell', 'I cast a spell and describe its effect'],
+    ['💬 Talk', 'I converse with the locals and ask for news or rumors'],
+    ['🎲 Perception Check', 'I make a perception check to notice something subtle'],
+];
+
+function renderSceneActions() {
+    const box = document.getElementById('scene-actions');
+    if (!box) return;
+    box.innerHTML = SCENE_ACTIONS.map(([label, prompt], i) =>
+        `<button class="action-chip" title="${prompt.replace(/"/g, '&quot;')}" data-action="${i}" onclick="runSceneAction(${i})">${label}</button>`
+    ).join('');
+}
+
+async function runSceneAction(i) {
+    const action = SCENE_ACTIONS[i];
+    if (!action) return;
+    const input = document.getElementById('scene-interact');
+    if (input) input.value = action[1];
+    await interactWithScene();
+}
+
+// Send scene interaction text to the AI backend
+async function interactWithScene() {
+    const input = document.getElementById('scene-interact');
+    const resp = document.getElementById('scene-response');
+    const text = (input.value || '').trim();
+    if (!text) return;
+    // Sanitize: strip angle brackets to prevent markup injection
+    const clean = text.replace(/[<>]/g, '');
+    input.value = '';
+    resp.style.display = 'block';
+    resp.textContent = '⏳ The DM is thinking...';
+    try {
+        const res = await fetch('/api/action', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prompt: clean, scene_context: document.getElementById('scene-display').textContent })
+        });
+        const data = await res.json();
+        resp.textContent = data.result || 'The scene is silent...';
+    } catch (err) {
+        resp.textContent = '⚠️ Could not reach the game server.';
+    }
+}
+
+function triggerTransition() {
+    const display = document.getElementById('scene-display');
+    display.style.opacity = '0';
+    setTimeout(() => { display.style.opacity = '1'; }, 300);
+}
+
+function saveGame() {
+    localStorage.setItem('dnd_scenes', JSON.stringify(gameState.scenes));
+    localStorage.setItem('dnd_party_position', JSON.stringify(partyPos));
+    saveToServer();
+    alert('Saved!');
+}
+function loadGame() {
+    const saved = localStorage.getItem('dnd_scenes');
+    if (saved) {
+        gameState.scenes = JSON.parse(saved);
+        const pos = localStorage.getItem('dnd_party_position');
+        if (pos) partyPos = JSON.parse(pos);
+        renderMap();
+    } else {
+        alert('Nothing saved yet.');
+    }
+}
+
+// Auto-save to server periodically
+async function saveToServer() {
+    try {
+        await fetch(`${API_BASE}/save`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({scenes: gameState.scenes})
+        });
+        console.log('Synced to server');
+    } catch(e) {}
+}
+
+
+// Auto-save every 30 seconds
+setInterval(saveToServer, 30000);
+
+async function syncPartyPosition() {
+    try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+        if (data.party_position) partyPos = data.party_position;
+        renderMap();
+        if (Array.isArray(data.party) && data.party.length) renderParty(data.party);
+    } catch (e) { /* offline */ }
+}
+
+function renderParty(party) {
+    const grid = document.querySelector('.char-grid');
+    if (!grid) return;
+    const esc = s => String(s ?? '').replace(/</g,'&lt;').replace(/&lt;script/gi,'&lt;script');
+    grid.innerHTML = party.map((ch, i) => {
+        const pct = ch.max_hp ? Math.round((ch.hp / ch.max_hp) * 100) : 100;
+        const stats = ch.stats || {};
+        const statHtml = Object.keys(stats).length
+            ? `<div class="char-stats">${Object.entries(stats).map(([k,v]) => `<span title="${k}: ${v}"><b>${k}</b> ${v}</span>`).join('')}</div>`
+            : '';
+        const invHtml = Array.isArray(ch.inventory) && ch.inventory.length
+            ? `<div class="char-detail"><b>🎒 Inventory:</b> ${ch.inventory.map(esc).join(', ')}</div>`
+            : '';
+        const infoHtml = ch.race || ch.level
+            ? `<div class="char-detail">${esc(ch.race || '')}${ch.level ? ` · Level ${ch.level}` : ''}</div>`
+            : '';
+        return `<div class="char-card"><h3>${esc(ch.name)} (${esc(ch.class)})</h3>${infoHtml}<div class="hp-bar-container"><div class="hp-bar" id="hp${i+1}" style="width:${pct}%;">❤️ ${ch.hp}/${ch.max_hp}</div></div>${statHtml}${invHtml}</div>`;
+    }).join('');
+}
+
+loadScenes(); // Load on startup
+renderSceneActions(); // Show the classic D&D action set for the current scene
+syncPartyPosition();
+</script>
+<script>
+// Configuration Modal Functions
+const CONFIG_MODAL = {
+    open: function() { document.getElementById('config-modal').classList.add('open'); },
+    close: function() { document.getElementById('config-modal').classList.remove('open'); },
+    
+    getValues: function() {
+        return {
+            aiUrl: document.getElementById('ai-url-input')?.value || '',
+            apiToken: document.getElementById('api-token-input')?.value || '',
+            responseFormat: document.getElementById('response-format-input')?.value || 'markdown',
+            aiModel: document.getElementById('ai-model-input')?.value || '',
+            gameServer: document.getElementById('game-server-input')?.value || '',
+            autoConnect: document.getElementById('auto-connect-input')?.value === 'true',
+            showAiStatus: document.getElementById('ai-status-toggle-input')?.value === 'true'
+        };
+    },
+    
+    saveConfig: async function() {
+        const config = CONFIG_MODAL.getValues();
+        
+        // Save to localStorage
+        const savedConfig = JSON.parse(localStorage.getItem('game_config') || '{}');
+        savedConfig.aiUrl = config.aiUrl;
+        savedConfig.apiToken = config.apiToken;
+        savedConfig.responseFormat = config.responseFormat;
+        savedConfig.aiModel = config.aiModel;
+        savedConfig.gameServer = config.gameServer;
+        savedConfig.autoConnect = config.autoConnect;
+        savedConfig.showAiStatus = config.showAiStatus;
+        
+        localStorage.setItem('game_config', JSON.stringify(savedConfig));
+        
+        document.getElementById('test-result').innerHTML = '<span class="server-status server-connected">✅ Settings saved!</span>';
+        setTimeout(() => document.getElementById('test-result').innerHTML = '', 3000);
+        
+        // Apply settings
+        if (config.autoConnect) {
+            CONFIG_MODAL.applyAutoConnection();
+        } else {
+            CONFIG_MODAL.applyManualSettings(savedConfig);
+        }
+        
+        CONFIG_MODAL.close();
+    },
+    
+    applyAutoConnection: async function() {
+        try {
+            const response = await fetch('http://192.168.0.105:11434/api/tags');
+            if (response.ok) {
+                const data = await response.json();
+                const model = data.models?.[0]?.name || 'qwen3.5:9b';
+                
+                localStorage.setItem('game_config', JSON.stringify({
+                    aiUrl: 'http://192.168.0.105:11434/v1',
+                    apiToken: '',
+                    responseFormat: 'markdown',
+                    aiModel: model,
+                    gameServer: window.location.origin + '/api',
+                    autoConnect: true,
+                    showAiStatus: true
+                }));
+                
+                document.getElementById('test-result').innerHTML = '<span class="server-status server-connected">✅ Auto-connected to AI host (model: ' + model + ')</span>';
+            } else {
+                throw new Error('No models found');
+            }
+        } catch (err) {
+            console.error('Auto-connect failed:', err);
+            document.getElementById('test-result').innerHTML = '<span class="server-status server-disconnected">❌ Auto-connect: ' + err.message + '</span>';
+        }
+    },
+    
+    applyManualSettings: function(config) {
+        if (config.aiUrl) localStorage.setItem('game_config', JSON.stringify({ ...config, autoConnect: false }));
+    },
+    
+    testConnection: async function() {
+        const url = document.getElementById('ai-url-input')?.value || '';
+        const resultEl = document.getElementById('test-result');
+        
+        if (!url) {
+            resultEl.innerHTML = '<span class="server-status" style="background:rgba(255,255,0,0.2);color:#ffeb3b;">⚠️ No AI URL configured - skipping test</span>';
+            return;
+        }
+        
+        resultEl.innerHTML = '<span class="ai-status-badge">Testing...</span>';
+        
+        const headers = {};
+        const token = document.getElementById('api-token-input')?.value || '';
+        if (token) headers['Authorization'] = 'Bearer ' + token;
+
+        // Ollama exposes /api/tags; OpenAI-compatible servers expose /v1/models
+        const candidates = [url.replace(/\/?v1$/, '') + '/api/tags', url.replace(/\/?v1$/, '') + '/v1/models', url + '/models'];
+        for (const tryUrl of candidates) {
+            try {
+                const response = await fetch(tryUrl, { headers });
+                if (response.ok) {
+                    const data = await response.json();
+                    const model = data.models?.[0]?.name || data.data?.[0]?.id || 'unknown';
+                    resultEl.innerHTML = '<span class="ai-status-badge">✅ Connected!</span>' +
+                        `<br><small>Server: ${url}</small>` +
+                        `<br><small>Models: ${model}</small>`;
+                    // Persist AI settings to the backend so scene generation uses them
+                    try {
+                        await fetch('/api/config', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ aiUrl: url, aiModel: model })
+                        });
+                    } catch (e) { /* backend offline - localStorage fallback */ }
+                    return;
+                }
+            } catch (err) { /* try next candidate */ }
+        }
+        resultEl.innerHTML = '<span class="server-status server-disconnected">❌ Connection failed for all endpoints</span>';
+    },
+    
+    restoreDefaults: function() {
+        localStorage.removeItem('game_config');
+        CONFIG_MODAL.close();
+        alert('Settings restored to defaults. Reload page to apply.');
+    }
+};
+
+// Initialize config on page load
+window.addEventListener('DOMContentLoaded', () => {
+    const savedConfig = JSON.parse(localStorage.getItem('game_config') || '{}');
+    
+    const setVal = (id, val) => { const el = document.getElementById(id); if (el && val) el.value = val; };
+    setVal('ai-url-input', savedConfig.aiUrl);
+    setVal('api-token-input', savedConfig.apiToken);
+    setVal('response-format-input', savedConfig.responseFormat);
+    setVal('ai-model-input', savedConfig.aiModel);
+    setVal('game-server-input', savedConfig.gameServer);
+    
+    // Set defaults if not configured
+    if (!savedConfig.aiUrl || !savedConfig.responseFormat) {
+        CONFIG_MODAL.applyManualSettings({
+            aiUrl: 'http://192.168.0.105:11434/v1',
+            aiModel: 'qwen4:35b-a3b-q4_K_M',
+            responseFormat: 'markdown',
+            gameServer: window.location.origin + '/api'
+        });
+        setVal('ai-url-input', 'http://192.168.0.105:11434/v1');
+        setVal('ai-model-input', 'qwen4:35b-a3b-q4_K_M');
+    }
+});
+</script>
+
+    <div id="config-modal" class="config-modal">
+        <div class="config-content">
+            <h2 style="margin-bottom:10px; color:#fff; font-size:1.2em;">⚙️ Settings</h2>
+
+            <div class="config-tab-bar">
+                <button class="config-tab active" onclick="configTab('ai')" id="tab-ai">🔗 AI</button>
+                <button class="config-tab" onclick="configTab('gui')" id="tab-gui">🎮 GUI</button>
+                <button class="config-tab" onclick="configTab('campaigns')" id="tab-campaigns">🎲 Campaigns</button>
+            </div>
+
+            <div class="config-tab-panel active" id="panel-ai">
+                <div class="config-setting">
+                    <label>AI Server URL (leave empty for local)</label>
+                    <input type="text" id="ai-url-input" placeholder="http://192.168.0.105:11434/v1" value="">
+                </div>
+                <div class="config-setting">
+                    <label>Authentication Token (optional)</label>
+                    <input type="password" id="api-token-input" placeholder="Bearer token if required">
+                </div>
+                <div class="config-setting">
+                    <label>Response Format</label>
+                    <select id="response-format-input">
+                        <option value="markdown">Markdown (recommended)</option>
+                        <option value="json">JSON structured output</option>
+                        <option value="pure">Plain text</option>
+                    </select>
+                </div>
+                <div class="config-setting">
+                    <label>AI Model</label>
+                    <input type="text" id="ai-model-input" placeholder="e.g., gpt-4o, claude-3-opus" value="">
+                </div>
+                <div class="config-setting">
+                    <label>Connection Test</label>
+                    <div id="test-result" class="server-status"></div>
+                </div>
+                <div class="config-button-row">
+                    <button class="config-btn-primary" onclick="saveConfig()">💾 Save Settings</button>
+                    <button class="config-btn-primary" style="background:linear-gradient(135deg,#e57373,#f44336);" onclick="testConnection()">🧪 Test Connection</button>
+                </div>
+            </div>
+
+            <div class="config-tab-panel" id="panel-gui">
+                <div class="config-setting">
+                    <label>Game Server URL (for REST API)</label>
+                    <input type="text" id="game-server-input" placeholder="http://localhost:8090">
+                </div>
+                <div class="config-setting">
+                    <label>Auto-connect to same AI host</label>
+                    <select id="auto-connect-input">
+                        <option value="true">Yes (same as chat session)</option>
+                        <option value="false">No (use manual settings only)</option>
+                    </select>
+                </div>
+                <div class="config-setting">
+                    <label>Show AI status indicator</label>
+                    <select id="ai-status-toggle-input">
+                        <option value="true" selected>Always show</option>
+                        <option value="false">Hide</option>
+                    </select>
+                </div>
+                <div class="config-button-row">
+                    <button class="config-btn-primary" onclick="saveConfig()">💾 Save Settings</button>
+                </div>
+            </div>
+
+            <div class="config-tab-panel" id="panel-campaigns">
+                <div class="config-setting">
+                    <label>🎲 Saved Campaigns</label>
+                    <div id="campaign-list" style="font-size:13px;color:#aaaaff;">Loading campaigns...</div>
+                    <div class="config-button-row" style="margin-top:8px;">
+                        <button class="config-btn-primary" style="background:linear-gradient(135deg,#66bb6a,#388e3c);" onclick="openNewCampaign()">🆕 Start New Campaign</button>
+                    </div>
+                </div>
+                <div class="config-setting">
+                    <label>📂 Load Campaign</label>
+                    <div id="campaign-load-menu" style="font-size:13px;">Loading campaigns...</div>
+                </div>
+                <div class="config-setting">
+                    <label>🗑️ Delete Campaign <small style="color:#8899bb;">(click Delete twice to confirm)</small></label>
+                    <div id="campaign-delete-menu" style="font-size:13px;">Loading campaigns...</div>
+                </div>
+            </div>
+
+            <div class="config-button-row" style="margin-top:12px;">
+                <button class="config-btn-primary" style="background:linear-gradient(135deg,#e57373,#f44336);" onclick="closeConfig()">❌ Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="campaign-modal" class="campaign-modal">
+        <div class="campaign-content">
+            <h2>🆕 New Campaign</h2>
+            <p style="font-size:0.85em;color:#aaaaff;margin-bottom:12px;">Fill out the classic D&D setup below. The campaign saves under the party name you provide.</p>
+
+            <div class="campaign-grid">
+                <div class="campaign-field full">
+                    <label>Party Name *</label>
+                    <input type="text" id="camp-party-name" placeholder="e.g. The Dragon Slayers" maxlength="64">
+                </div>
+                <div class="campaign-field">
+                    <label>Campaign Setting / World</label>
+                    <input type="text" id="camp-setting" placeholder="e.g. Forgotten Realms, homebrew world...">
+                </div>
+                <div class="campaign-field">
+                    <label>Tone</label>
+                    <select id="camp-tone">
+                        <option value="heroic">Heroic</option>
+                        <option value="grimdark">Grimdark</option>
+                        <option value="lighthearted">Lighthearted</option>
+                        <option value="mystery">Mystery</option>
+                        <option value="intrigue">Intrigue</option>
+                    </select>
+                </div>
+                <div class="campaign-field">
+                    <label>Difficulty</label>
+                    <select id="camp-difficulty">
+                        <option value="standard">Standard</option>
+                        <option value="easy">Easy</option>
+                        <option value="hard">Hard</option>
+                        <option value="deadly">Deadly</option>
+                    </select>
+                </div>
+                <div class="campaign-field">
+                    <label>Ruleset</label>
+                    <select id="camp-rules">
+                        <option value="5e">5th Edition</option>
+                        <option value="pathfinder">Pathfinder</option>
+                        <option value="homebrew">Homebrew</option>
+                    </select>
+                </div>
+                <div class="campaign-field full">
+                    <label>Party Alignment / Theme</label>
+                    <input type="text" id="camp-alignment" placeholder="e.g. Good, Chaotic Neutral, Lawful...">
+                </div>
+                <div class="campaign-field full">
+                    <label>Notes / Backstory</label>
+                    <textarea id="camp-notes" rows="3" placeholder="Campaign notes, backstory hooks, house rules..."></textarea>
+                </div>
+            </div>
+
+            <h3 style="margin:14px 0 6px;">👥 Party Members</h3>
+            <div class="char-row-header"><span>Name</span><span>Class</span><span>Level</span><span>HP</span><span>Race</span><span></span></div>
+            <div id="char-rows"></div>
+            <button class="config-btn-primary" style="margin-top:6px;" onclick="addCharRow()">➕ Add Character</button>
+
+            <div class="config-button-row" style="margin-top:16px;">
+                <button class="config-btn-primary" style="background:linear-gradient(135deg,#66bb6a,#388e3c);" onclick="createCampaign()">✅ Create Campaign</button>
+                <button class="config-btn-primary" style="background:linear-gradient(135deg,#e57373,#f44336);" onclick="closeNewCampaign()">❌ Cancel</button>
+            </div>
+            <div id="campaign-result" style="margin-top:8px;"></div>
+        </div>
+    </div>
+
+    <script>
+    // Config button click handler + helpers
+    document.getElementById('config-btn')?.addEventListener('click', function() { CONFIG_MODAL.open(); });
+    function closeConfig() { document.getElementById('config-modal').classList.remove('open'); }
+    function saveConfig() { CONFIG_MODAL.saveConfig(); }
+    function testConnection() { CONFIG_MODAL.testConnection(); }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeConfig(); });
+
+    // Settings sub-menu tabs (AI / GUI / Campaigns)
+    function configTab(name) {
+        for (const t of ['ai', 'gui', 'campaigns']) {
+            document.getElementById(`tab-${t}`)?.classList.toggle('active', t === name);
+            document.getElementById(`panel-${t}`)?.classList.toggle('active', t === name);
+        }
+    }
+
+    // ---- Campaign creation ----
+    const DND_CLASSES = ['Fighter', 'Barbarian', 'Rogue', 'Wizard', 'Cleric', 'Bard', 'Druid', 'Monk', 'Paladin', 'Ranger', 'Warlock', 'Sorcerer', 'Artificer'];
+    const DND_RACES = ['Human', 'Elf', 'Dwarf', 'Halfling', 'Half-Elf', 'Half-Orc', 'Tiefling', 'Dragonborn', 'Gnome', 'Goliath'];
+
+    function charRowHtml(name = '', cls = 'Fighter', level = 1, hp = 10, race = 'Human') {
+        const row = document.createElement('div');
+        row.className = 'char-row';
+        row.innerHTML = `
+            <input type="text" placeholder="Name" value="${name.replace(/"/g, '&quot;')}">
+            <select>${DND_CLASSES.map(c => `<option${c === cls ? ' selected' : ''}>${c}</option>`).join('')}</select>
+            <input type="number" min="1" max="20" value="${level}">
+            <input type="number" min="1" value="${hp}">
+            <select>${DND_RACES.map(r => `<option${r === race ? ' selected' : ''}>${r}</option>`).join('')}</select>
+            <button class="remove-ch" title="Remove" onclick="this.parentElement.remove()">✕</button>`;
+        return row;
+    }
+
+    function addCharRow() {
+        document.getElementById('char-rows').appendChild(charRowHtml());
+    }
+
+    function openNewCampaign() {
+        closeConfig();
+        const rows = document.getElementById('char-rows');
+        rows.innerHTML = '';
+        // Default 4-character classic party
+        const defaults = [['Kaelen', 'Fighter'], ['Lyra', 'Rogue'], ['Finnian', 'Wizard'], ['Thalia', 'Cleric']];
+        defaults.forEach(([n, c]) => rows.appendChild(charRowHtml(n, c)));
+        document.getElementById('campaign-result').innerHTML = '';
+        document.getElementById('campaign-modal').classList.add('open');
+    }
+
+    function closeNewCampaign() {
+        document.getElementById('campaign-modal').classList.remove('open');
+    }
+
+    async function createCampaign() {
+        const result = document.getElementById('campaign-result');
+        const partyName = document.getElementById('camp-party-name').value.trim();
+        if (!partyName) {
+            result.innerHTML = '<span class="server-status server-disconnected">Party name is required</span>';
+            return;
+        }
+        const characters = Array.from(document.querySelectorAll('#char-rows .char-row')).map(row => {
+            const inputs = row.querySelectorAll('input, select');
+            return {
+                name: inputs[0].value.trim(),
+                class: inputs[1].value,
+                level: parseInt(inputs[2].value, 10) || 1,
+                max_hp: parseInt(inputs[3].value, 10) || 10,
+                race: inputs[4].value,
+            };
+        }).filter(c => c.name);
+
+        const payload = {
+            party_name: partyName,
+            setting: document.getElementById('camp-setting').value.trim(),
+            tone: document.getElementById('camp-tone').value,
+            difficulty: document.getElementById('camp-difficulty').value,
+            rules: document.getElementById('camp-rules').value,
+            alignment: document.getElementById('camp-alignment').value.trim(),
+            notes: document.getElementById('camp-notes').value.trim(),
+            characters,
+        };
+
+        result.innerHTML = '<span class="ai-status-badge">Creating campaign...</span>';
+        try {
+            const res = await fetch('/api/campaign/new', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            });
+            const data = await res.json();
+            if (data.success) {
+                result.innerHTML = `<span class="server-status server-connected">✅ Campaign "${data.party_name}" created (${data.party_size} characters)</span>`;
+                // Reset local game state for the fresh campaign
+                gameState.scenes = [];
+                try { partyPos = [0, 0]; } catch (e) { partyPos = [0, 0]; }
+                localStorage.removeItem('dnd_scenes');
+                localStorage.removeItem('dnd_party_position');
+                renderMap();
+                document.getElementById('scene-display').textContent = 'Welcome! Move the party to discover scenes...';
+                document.getElementById('viewed-scene').style.display = 'none';
+                setTimeout(() => { closeNewCampaign(); location.reload(); }, 1500);
+            } else {
+                result.innerHTML = `<span class="server-status server-disconnected">❌ ${data.error || 'Creation failed'}</span>`;
+            }
+        } catch (err) {
+            result.innerHTML = `<span class="server-status server-disconnected">❌ ${err.message}</span>`;
+        }
+    }
+
+    async function refreshCampaignList() {
+        const el = document.getElementById('campaign-list');
+        const loadMenu = document.getElementById('campaign-load-menu');
+        const deleteMenu = document.getElementById('campaign-delete-menu');
+        try {
+            const res = await fetch('/api/campaigns');
+            const data = await res.json();
+            window.__activeCampaignName = data.active;
+            const list = data.campaigns || [];
+            if (list.length === 0) {
+                const msg = 'No campaigns saved yet.';
+                if (el) el.textContent = msg;
+                if (loadMenu) loadMenu.textContent = msg;
+                if (deleteMenu) deleteMenu.textContent = msg;
+                return;
+            }
+            const rowStyle = 'display:flex;gap:8px;align-items:center;margin-bottom:4px;';
+            if (el) {
+                el.innerHTML = list.map(c => {
+                    const active = c.id === data.active;
+                    return `<div style="${rowStyle}">
+                        <span style="flex:1;">${active ? '▶ ' : ''}${c.party_name} <small>(${c.party_size} chars, ${c.scenes} scenes)</small></span>
+                        ${active ? '<span class="server-status server-connected" style="font-size:11px;padding:2px 8px;">active</span>' : ''}
+                    </div>`;
+                }).join('');
+            }
+            if (loadMenu) {
+                loadMenu.innerHTML = list.map(c => {
+                    const active = c.id === data.active;
+                    return `<div style="${rowStyle}">
+                        <span style="flex:1;">${active ? '▶ ' : ''}${c.party_name} <small>(${c.party_size} chars, ${c.scenes} scenes)</small></span>
+                        ${active ? '<span class="server-status server-connected" style="font-size:11px;padding:2px 8px;">active</span>' :
+                            `<button style="background:#2196f3;border:none;color:white;border-radius:6px;padding:4px 10px;cursor:pointer;" onclick="switchCampaign('${c.id}')">📂 Load</button>`}
+                    </div>`;
+                }).join('');
+            }
+            if (deleteMenu) {
+                deleteMenu.innerHTML = list.map(c => {
+                    const active = c.id === data.active;
+                    return `<div style="${rowStyle}">
+                        <span style="flex:1;">${active ? '▶ ' : ''}${c.party_name} <small>(${c.party_size} chars, ${c.scenes} scenes)</small></span>
+                        <button style="background:linear-gradient(135deg,#e53935,#b71c1c);border:none;color:white;border-radius:6px;padding:4px 10px;cursor:pointer;" onclick="deleteCampaignRow(this, '${c.id}')">🗑️ Delete</button>
+                    </div>`;
+                }).join('');
+            }
+        } catch (e) {
+            for (const el of [document.getElementById('campaign-list'), loadMenu, deleteMenu]) {
+                if (el) el.textContent = 'Could not load campaign list.';
+            }
+        }
+    }
+
+    async function switchCampaign(id) {
+        try {
+            const res = await fetch('/api/campaign/switch', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ campaign: id }),
+            });
+            const data = await res.json();
+            if (data.success) location.reload();
+        } catch (e) { alert('Switch failed'); }
+    }
+
+    // Populate all campaign menus when the settings modal opens
+    const origConfigOpen = CONFIG_MODAL.open;
+    CONFIG_MODAL.open = function() { origConfigOpen.call(CONFIG_MODAL); refreshCampaignList(); };
+
+    // Per-campaign delete with two-step inline confirmation (no confirm() dialog)
+    const deleteArmed = {};
+    async function deleteCampaignRow(btn, id) {
+        if (!deleteArmed[id]) {
+            deleteArmed[id] = true;
+            btn.dataset.original = btn.textContent;
+            btn.textContent = '⚠️ Confirm?';
+            setTimeout(() => {
+                if (deleteArmed[id]) { deleteArmed[id] = false; btn.textContent = btn.dataset.original || '🗑️ Delete'; }
+            }, 5000);
+            return;
+        }
+        deleteArmed[id] = false;
+        try {
+            const res = await fetch('/api/campaign/delete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ campaign: id }),
+            });
+            const data = await res.json();
+            if (data.deleted_active) {
+                localStorage.removeItem('dnd_scenes');
+                localStorage.removeItem('dnd_party_position');
+                setTimeout(() => location.reload(), 500);
+                return;
+            }
+            refreshCampaignList();
+        } catch (e) { alert('Delete failed'); }
+    }
+    </script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+{
+  "campaign": "Ginger",
+  "created": "2026-12-25T00:40:17.547518",
+  "scenes": [
+    {
+      "id": 1798186347.380458,
+      "icon": "\ud83c\udf3e",
+      "terrain": "plains",
+      "underground": false,
+      "name": "Plains Region",
+      "description": "Exploring the plains tile",
+      "coordinates": [
+        51.43,
+        13.16
+      ],
+      "ai_used": false,
+      "grid": [
+        1,
+        -1
+      ]
+    },
+    {
+      "id": 1798186553.485292,
+      "icon": "\ud83c\udf3e",
+      "terrain": "plains",
+      "underground": false,
+      "name": "Plains Region",
+      "description": "Exploring the plains tile",
+      "coordinates": [
+        78.29,
+        79.45
+      ],
+      "ai_used": false,
+      "grid": [
+        2,
+        -1
+      ]
+    }
+  ],
+  "current_scene": 1798186553.485292,
+  "party": [
+    {
+      "name": "Kaelen",
+      "class": "Fighter",
+      "hp": 10,
+      "max_hp": 10,
+      "stats": {
+        "STR": 16,
+        "DEX": 12,
+        "CON": 14,
+        "INT": 10,
+        "WIS": 10,
+        "CHA": 12
+      },
+      "race": "Human",
+      "inventory": [
+        "Longsword",
+        "Shield",
+        "Chain Mail",
+        "Explorer's Pack",
+        "Healing Potion x2"
+      ]
+    },
+    {
+      "name": "Lyra",
+      "class": "Rogue",
+      "hp": 10,
+      "max_hp": 10,
+      "stats": {
+        "STR": 10,
+        "DEX": 16,
+        "CON": 12,
+        "INT": 12,
+        "WIS": 10,
+        "CHA": 10
+      },
+      "race": "Halfling",
+      "inventory": [
+        "Shortbow",
+        "Dagger x2",
+        "Thieves' Tools",
+        "Rope",
+        "Grappling Hook"
+      ]
+    },
+    {
+      "name": "Finnian",
+      "class": "Wizard",
+      "hp": 10,
+      "max_hp": 10,
+      "stats": {
+        "STR": 8,
+        "DEX": 12,
+        "CON": 10,
+        "INT": 16,
+        "WIS": 13,
+        "CHA": 10
+      },
+      "race": "High Elf",
+      "inventory": [
+        "Spellbook",
+        "Component Pouch",
+        "Arcane Focus (crystal)",
+        "Scrolls x3"
+      ]
+    },
+    {
+      "name": "Thalia",
+      "class": "Cleric",
+      "hp": 10,
+      "max_hp": 10,
+      "stats": {
+        "STR": 11,
+        "DEX": 10,
+        "CON": 12,
+        "INT": 10,
+        "WIS": 16,
+        "CHA": 14
+      },
+      "race": "Human",
+      "inventory": [
+        "Mace",
+        "Holy Symbol",
+        "Scale Mail",
+        "Healing Potion x3"
+      ]
+    }
+  ],
+  "actions_taken": [],
+  "party_position": [
+    2,
+    -1
+  ],
+  "movement_log": [
+    {
+      "from": [
+        0,
+        0
+      ],
+      "to": [
+        0,
+        -1
+      ],
+      "direction": "north"
+    },
+    {
+      "from": [
+        0,
+        -1
+      ],
+      "to": [
+        1,
+        -1
+      ],
+      "direction": "east"
+    },
+    {
+      "from": [
+        1,
+        -1
+      ],
+      "to": [
+        2,
+        -1
+      ],
+      "direction": "east"
+    }
+  ],
+  "aiUrl": "http://192.168.0.105:11434/v1",
+  "aiModel": "qwen4:35b-a3b-q4_K_M",
+  "settings": {
+    "campaign_name": "Ginger",
+    "setting": "Tropical jungle",
+    "tone": "intrigue",
+    "difficulty": "standard",
+    "alignment": "good",
+    "rules": "5e",
+    "party_name": "Ginger",
+    "notes": ""
+  }
+}
