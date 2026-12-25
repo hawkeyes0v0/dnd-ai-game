@@ -32,3 +32,4 @@ Thumbs.db
 # Package lock files (if using Node.js later)
 package-lock.json
 yarn.lock
+dnd-ai-game.bundle
